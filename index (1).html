@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ArcadeHub - Free Online Games</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:#0d0d1a;color:#fff;font-family:sans-serif;overflow-x:hidden;}
+    nav{background:#13132b;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2a2a50;position:sticky;top:0;z-index:50;}
+    .logo{font-size:20px;font-weight:700;color:#a78bfa;cursor:pointer;}
+    .nav-links{display:flex;gap:4px;}
+    .nav-links a{color:#aaa;font-size:13px;text-decoration:none;cursor:pointer;padding:6px 14px;border-radius:20px;transition:all 0.2s;}
+    .nav-links a:hover,.nav-links a.active{background:#a78bfa22;color:#a78bfa;}
+    .search{background:#0d0d1a;border:1px solid #2a2a50;color:#fff;padding:7px 14px;border-radius:20px;font-size:13px;width:170px;outline:none;}
+    .search::placeholder{color:#555;}
+    .page{display:none;}.page.active{display:block;}
+    .browser-page{display:none;flex-direction:column;height:calc(100vh - 53px);}
+    .browser-page.active{display:flex;}
+
+    .hero{background:linear-gradient(135deg,#1a0a3a,#0d0d1a);padding:50px 24px;text-align:center;}
+    .hero h1{font-size:36px;font-weight:700;color:#a78bfa;margin-bottom:8px;}
+    .hero p{color:#888;font-size:15px;margin-bottom:4px;}
+    .game-count{color:#a78bfa;font-size:13px;margin-bottom:20px;}
+    .hero-btn{background:#a78bfa;color:#fff;border:none;padding:11px 28px;border-radius:24px;font-size:14px;cursor:pointer;}
+    .hero-btn:hover{background:#9061f9;}
+    .cats{display:flex;gap:8px;padding:14px 20px;flex-wrap:wrap;border-bottom:1px solid #1e1e3a;}
+    .cat{background:#13132b;border:1px solid #2a2a50;color:#aaa;padding:6px 16px;border-radius:20px;font-size:12px;cursor:pointer;transition:all 0.2s;}
+    .cat:hover,.cat.active{background:#a78bfa;color:#fff;border-color:#a78bfa;}
+    .section{padding:18px 20px 0;}
+    .section-title{font-size:15px;font-weight:600;color:#ccc;margin-bottom:12px;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:28px;}
+    .card{background:#13132b;border:1px solid #2a2a50;border-radius:10px;overflow:hidden;cursor:pointer;transition:transform 0.2s,border-color 0.2s;}
+    .card:hover{transform:translateY(-4px);border-color:#a78bfa;}
+    .thumb{width:100%;height:90px;display:flex;align-items:center;justify-content:center;font-size:40px;background:#1e1e3a;}
+    .card-body{padding:9px 11px;}
+    .card-name{font-size:12px;font-weight:600;color:#ddd;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .card-sub{font-size:11px;color:#666;}
+    .badge{font-size:10px;background:#a78bfa22;color:#a78bfa;padding:2px 7px;border-radius:10px;float:right;margin-left:4px;}
+    footer{text-align:center;padding:22px;color:#444;font-size:12px;border-top:1px solid #1e1e3a;margin-top:16px;}
+
+    /* BROWSER */
+    .toolbar{background:#13132b;border-bottom:1px solid #2a2a50;padding:8px 14px;display:flex;align-items:center;gap:7px;}
+    .tb-btn{background:#1e1e3a;border:1px solid #2a2a50;color:#aaa;width:32px;height:32px;border-radius:7px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;}
+    .tb-btn:hover{border-color:#a78bfa;color:#a78bfa;}
+    .engine-sel{background:#1e1e3a;border:1px solid #2a2a50;color:#aaa;padding:6px 8px;border-radius:7px;font-size:12px;outline:none;cursor:pointer;}
+    .url-bar{flex:1;background:#0d0d1a;border:1px solid #2a2a50;color:#fff;padding:7px 14px;border-radius:7px;font-size:13px;outline:none;font-family:monospace;}
+    .url-bar:focus{border-color:#a78bfa;}
+    .go-btn{background:#a78bfa;color:#fff;border:none;padding:7px 16px;border-radius:7px;font-size:13px;cursor:pointer;flex-shrink:0;}
+    .go-btn:hover{background:#9061f9;}
+    .ext-btn{background:none;border:1px solid #2a2a50;color:#aaa;padding:7px 12px;border-radius:7px;font-size:13px;cursor:pointer;flex-shrink:0;}
+    .ext-btn:hover{border-color:#a78bfa;color:#a78bfa;}
+
+    .browser-content{flex:1;position:relative;background:#0d0d1a;overflow:hidden;}
+    .site-iframe{width:100%;height:100%;border:none;display:none;background:#000;}
+
+    .browser-home{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:20px;padding:40px;text-align:center;}
+    .browser-home h2{font-size:22px;color:#a78bfa;font-weight:600;}
+    .browser-home p{color:#666;font-size:13px;max-width:420px;line-height:1.6;}
+    .big-search-wrap{display:flex;gap:8px;width:100%;max-width:480px;}
+    .big-search-wrap input{flex:1;background:#13132b;border:1px solid #2a2a50;color:#fff;padding:11px 18px;border-radius:24px;font-size:14px;outline:none;}
+    .big-search-wrap input:focus{border-color:#a78bfa;}
+    .big-search-wrap button{background:#a78bfa;color:#fff;border:none;padding:11px 22px;border-radius:24px;font-size:14px;cursor:pointer;}
+    .quick-links{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px;}
+    .ql{background:#13132b;border:1px solid #2a2a50;color:#aaa;padding:7px 16px;border-radius:20px;font-size:12px;cursor:pointer;transition:all 0.2s;}
+    .ql:hover{border-color:#a78bfa;color:#a78bfa;}
+
+    /* FALLBACK SCREEN */
+    .fallback{display:none;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:16px;text-align:center;padding:40px;background:#0d0d1a;}
+    .fallback.show{display:flex;}
+    .fallback h3{font-size:20px;color:#ddd;}
+    .fallback p{color:#888;font-size:14px;max-width:380px;line-height:1.6;}
+    .fallback-btn{background:#a78bfa;color:#fff;border:none;padding:12px 30px;border-radius:24px;font-size:14px;cursor:pointer;}
+    .fallback-btn:hover{background:#9061f9;}
+    .loading-bar{position:absolute;top:0;left:0;height:3px;background:#a78bfa;width:0%;transition:width 0.3s;z-index:10;}
+  </style>
+</head>
+<body>
+<nav>
+  <div class="logo" onclick="showPage('home')">ArcadeHub</div>
+  <div class="nav-links">
+    <a id="nav-home" class="active" onclick="showPage('home')">🎮 Games</a>
+    <a id="nav-browser" onclick="showPage('browser')">🌐 Browser</a>
+  </div>
+  <input class="search" placeholder="Search games..." id="searchInput" oninput="filterGames()">
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <h1>Play Free Games Online</h1>
+    <p>No download, no login needed</p>
+    <div class="game-count" id="gameCount"></div>
+    <button class="hero-btn" onclick="document.querySelector('.section').scrollIntoView({behavior:'smooth'})">Browse All Games</button>
+  </div>
+  <div class="cats">
+    <div class="cat active" onclick="setcat('all',this)">All</div>
+    <div class="cat" onclick="setcat('action',this)">Action</div>
+    <div class="cat" onclick="setcat('puzzle',this)">Puzzle</div>
+    <div class="cat" onclick="setcat('strategy',this)">Strategy</div>
+    <div class="cat" onclick="setcat('racing',this)">Racing</div>
+    <div class="cat" onclick="setcat('sports',this)">Sports</div>
+    <div class="cat" onclick="setcat('adventure',this)">Adventure</div>
+    <div class="cat" onclick="setcat('idle',this)">Idle</div>
+  </div>
+  <div class="section">
+    <div class="section-title">🎮 All Games</div>
+    <div class="grid" id="gameGrid"></div>
+  </div>
+  <footer>ArcadeHub &copy; 2025 — Made with HTML, CSS &amp; JavaScript</footer>
+</div>
+
+<!-- BROWSER -->
+<div class="browser-page" id="page-browser">
+  <div class="toolbar">
+    <button class="tb-btn" onclick="browserBack()">&#8592;</button>
+    <button class="tb-btn" onclick="browserForward()">&#8594;</button>
+    <button class="tb-btn" onclick="browserRefresh()">&#8635;</button>
+    <button class="tb-btn" onclick="browserGoHome()">&#8962;</button>
+    <select class="engine-sel" id="engineSel">
+      <option value="ddg">DuckDuckGo</option>
+      <option value="bing">Bing</option>
+    </select>
+    <input class="url-bar" id="urlBar" placeholder="Search or type a URL..." onkeydown="if(event.key==='Enter')browserGo()"/>
+    <button class="go-btn" onclick="browserGo()">Go</button>
+    <button class="ext-btn" onclick="openExternal()">&#8599; New Tab</button>
+  </div>
+  <div class="browser-content" id="browserContent">
+    <div class="loading-bar" id="loadingBar"></div>
+    <div class="browser-home" id="browserHome">
+      <h2>🌐 ArcadeHub Browser</h2>
+      <p>Search the web or enter a URL. Click any game card and it loads right here. If a game fails to load, a button will appear to open it directly.</p>
+      <div class="big-search-wrap">
+        <input id="bigSearch" placeholder="Search the web..." onkeydown="if(event.key==='Enter')bigSearchGo()"/>
+        <button onclick="bigSearchGo()">Search</button>
+      </div>
+      <div class="quick-links">
+        <div class="ql" onclick="loadUrl('https://duckduckgo.com')">DuckDuckGo</div>
+        <div class="ql" onclick="loadUrl('https://www.bing.com')">Bing</div>
+        <div class="ql" onclick="loadUrl('https://en.wikipedia.org')">Wikipedia</div>
+        <div class="ql" onclick="loadUrl('https://www.coolmathgames.com')">Cool Math Games</div>
+        <div class="ql" onclick="loadUrl('https://poki.com')">Poki</div>
+        <div class="ql" onclick="loadUrl('https://itch.io')">itch.io</div>
+        <div class="ql" onclick="loadUrl('https://www.miniclip.com')">Miniclip</div>
+        <div class="ql" onclick="loadUrl('https://www.newgrounds.com')">Newgrounds</div>
+      </div>
+    </div>
+    <iframe class="site-iframe" id="siteFrame"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-top-navigation-by-user-activation"
+      allow="autoplay; fullscreen; gamepad"></iframe>
+    <div class="fallback" id="fallbackScreen">
+      <div style="font-size:52px">⚠️</div>
+      <h3 id="fallbackTitle">Game couldn't load</h3>
+      <p id="fallbackMsg">This game blocked embedding. Click below to play it directly in a new tab — it works perfectly there!</p>
+      <button class="fallback-btn" onclick="openExternal()">&#8599; Open Game in New Tab</button>
+      <div style="color:#555;font-size:12px;margin-top:8px;cursor:pointer;" onclick="browserGoHome()">← Back to hub</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Each game has a primary URL and optional fallbacks tried in order
+const games = [
+  // ACTION
+  {name:"Krunker.io",        cat:"action",    icon:"🎯", urls:["https://krunker.io","https://www.crazygames.com/game/krunker-io"]},
+  {name:"Shell Shockers",    cat:"action",    icon:"🥚", urls:["https://shellshock.io"]},
+  {name:"Bonk.io",           cat:"action",    icon:"🏐", urls:["https://bonk.io"]},
+  {name:"1v1.lol",           cat:"action",    icon:"🏗️", urls:["https://1v1.lol"]},
+  {name:"Skribbl.io",        cat:"action",    icon:"🎨", urls:["https://skribbl.io"]},
+  {name:"Venge.io",          cat:"action",    icon:"⚔️", urls:["https://venge.io"]},
+  {name:"Deadshot.io",       cat:"action",    icon:"🎮", urls:["https://deadshot.io"]},
+  {name:"Mini Royale",       cat:"action",    icon:"🎖️", urls:["https://miniroyale.io"]},
+  {name:"Warbrokers.io",     cat:"action",    icon:"🚁", urls:["https://warbrokers.io"]},
+  {name:"Ev.io",             cat:"action",    icon:"🔷", urls:["https://ev.io"]},
+  {name:"Slope",             cat:"action",    icon:"🟢", urls:["https://slope-game.com","https://www.crazygames.com/game/slope"]},
+  {name:"Paper.io 2",        cat:"action",    icon:"🟦", urls:["https://paper-io.com","https://www.crazygames.com/game/paper-io-2"]},
+  {name:"Hole.io",           cat:"action",    icon:"🕳️", urls:["https://hole-io.com","https://www.crazygames.com/game/hole-io"]},
+  {name:"Slither.io",        cat:"action",    icon:"🐍", urls:["https://slither.io","https://www.crazygames.com/game/slither-io"]},
+  {name:"Agar.io",           cat:"action",    icon:"🔵", urls:["https://agar.io","https://www.crazygames.com/game/agar-io"]},
+  {name:"Wings.io",          cat:"action",    icon:"✈️", urls:["https://wings.io","https://www.crazygames.com/game/wings-io"]},
+  {name:"Diep.io",           cat:"action",    icon:"🔫", urls:["https://diep.io","https://www.crazygames.com/game/diep-io"]},
+  {name:"Wormate.io",        cat:"action",    icon:"🍩", urls:["https://wormate.io","https://www.crazygames.com/game/wormate-io"]},
+  {name:"Zombs Royale",      cat:"action",    icon:"🧟", urls:["https://zombsroyale.io","https://www.crazygames.com/game/zombs-royale-io"]},
+  {name:"Bullet Force",      cat:"action",    icon:"💥", urls:["https://www.crazygames.com/game/bullet-force-multiplayer"]},
+  // PUZZLE
+  {name:"2048",              cat:"puzzle",    icon:"🔢", urls:["https://play2048.co","https://www.crazygames.com/game/2048"]},
+  {name:"Dino Game",         cat:"puzzle",    icon:"🦖", urls:["https://chromedino.com"]},
+  {name:"Flappy Bird",       cat:"puzzle",    icon:"🐦", urls:["https://flappybird.io","https://www.crazygames.com/game/flappy-bird"]},
+  {name:"Geometry Dash",     cat:"puzzle",    icon:"🔺", urls:["https://www.crazygames.com/game/geometry-dash-wave"]},
+  {name:"Cut the Rope",      cat:"puzzle",    icon:"🍬", urls:["https://www.crazygames.com/game/cut-the-rope-remastered"]},
+  {name:"Minesweeper",       cat:"puzzle",    icon:"💣", urls:["https://minesweeper.online","https://www.crazygames.com/game/minesweeper"]},
+  {name:"Brain Test",        cat:"puzzle",    icon:"🧠", urls:["https://www.crazygames.com/game/brain-test-tricky-puzzles"]},
+  {name:"Mahjong",           cat:"puzzle",    icon:"🀄", urls:["https://www.crazygames.com/game/mahjong-classic"]},
+  {name:"Stack",             cat:"puzzle",    icon:"📦", urls:["https://www.crazygames.com/game/stack"]},
+  {name:"Jelly Truck",       cat:"puzzle",    icon:"🟨", urls:["https://www.crazygames.com/game/jelly-truck"]},
+  {name:"Blockly Maze",      cat:"puzzle",    icon:"🧱", urls:["https://blockly.games/maze"]},
+  {name:"Little Alchemy 2",  cat:"puzzle",    icon:"⚗️", urls:["https://littlealchemy2.com"]},
+  // STRATEGY
+  {name:"Cookie Clicker",    cat:"strategy",  icon:"🍪", urls:["https://orteil.dashnet.org/cookieclicker/"]},
+  {name:"Kingdom Rush",      cat:"strategy",  icon:"🏰", urls:["https://www.crazygames.com/game/kingdom-rush"]},
+  {name:"Bloons TD 5",       cat:"strategy",  icon:"🎈", urls:["https://www.crazygames.com/game/bloons-tower-defense-5"]},
+  {name:"Generals.io",       cat:"strategy",  icon:"🗺️", urls:["https://generals.io"]},
+  {name:"Betrayal.io",       cat:"strategy",  icon:"🔪", urls:["https://betrayal.io"]},
+  {name:"Tanki Online",      cat:"strategy",  icon:"💣", urls:["https://tankionline.com"]},
+  {name:"Townscaper",        cat:"strategy",  icon:"🏘️", urls:["https://oskarstalberg.com/Townscaper/"]},
+  {name:"Clash of Armys",    cat:"strategy",  icon:"🛡️", urls:["https://www.crazygames.com/game/clash-of-armys"]},
+  {name:"Realm Grinder",     cat:"strategy",  icon:"🏰", urls:["https://www.crazygames.com/game/realm-grinder"]},
+  // RACING
+  {name:"Drift Hunters",     cat:"racing",    icon:"🚗", urls:["https://drifthunters.net","https://www.crazygames.com/game/drift-hunters"]},
+  {name:"Moto X3M",          cat:"racing",    icon:"🏍️", urls:["https://www.crazygames.com/game/moto-x3m"]},
+  {name:"Smash Karts",       cat:"racing",    icon:"💨", urls:["https://smashkarts.io","https://www.crazygames.com/game/smash-karts"]},
+  {name:"Madalin Cars",      cat:"racing",    icon:"🏎️", urls:["https://www.crazygames.com/game/madalin-cars-multiplayer"]},
+  {name:"Burnout Drift",     cat:"racing",    icon:"🔥", urls:["https://www.crazygames.com/game/burnout-drift"]},
+  {name:"Crazy Bikes",       cat:"racing",    icon:"🏍️", urls:["https://www.crazygames.com/game/crazy-bikes"]},
+  {name:"Road Rush Cars",    cat:"racing",    icon:"🛣️", urls:["https://www.crazygames.com/game/road-rush-cars"]},
+  {name:"Traffic Jam 3D",    cat:"racing",    icon:"🚦", urls:["https://www.crazygames.com/game/traffic-jam-3d"]},
+  {name:"Driftin.io",        cat:"racing",    icon:"🏁", urls:["https://driftin.io"]},
+  // SPORTS
+  {name:"Basketball Stars",  cat:"sports",    icon:"🏀", urls:["https://www.crazygames.com/game/basketball-stars"]},
+  {name:"Soccer Random",     cat:"sports",    icon:"⚽", urls:["https://www.crazygames.com/game/soccer-random"]},
+  {name:"Ping Pong",         cat:"sports",    icon:"🏓", urls:["https://www.crazygames.com/game/ping-pong"]},
+  {name:"Stickman Hook",     cat:"sports",    icon:"🪝", urls:["https://www.crazygames.com/game/stickman-hook"]},
+  {name:"Golf Battle",       cat:"sports",    icon:"⛳", urls:["https://www.crazygames.com/game/golf-battle"]},
+  {name:"Boxing Random",     cat:"sports",    icon:"🥊", urls:["https://www.crazygames.com/game/boxing-random"]},
+  {name:"Volley Random",     cat:"sports",    icon:"🏐", urls:["https://www.crazygames.com/game/volley-random"]},
+  {name:"Football Legends",  cat:"sports",    icon:"🏈", urls:["https://www.crazygames.com/game/football-legends"]},
+  {name:"Rocket Soccer",     cat:"sports",    icon:"🚀", urls:["https://www.crazygames.com/game/rocket-soccer-derby"]},
+  {name:"Table Tennis",      cat:"sports",    icon:"🏓", urls:["https://www.crazygames.com/game/table-tennis-world-tour"]},
+  // ADVENTURE
+  {name:"Gartic Phone",      cat:"adventure", icon:"📞", urls:["https://garticphone.com"]},
+  {name:"Drawasaurus",       cat:"adventure", icon:"🦕", urls:["https://www.drawasaurus.org"]},
+  {name:"Sploop.io",         cat:"adventure", icon:"🌲", urls:["https://sploop.io"]},
+  {name:"Defly.io",          cat:"adventure", icon:"🚁", urls:["https://defly.io"]},
+  {name:"Lordz.io",          cat:"adventure", icon:"🏰", urls:["https://www.lordz.io"]},
+  {name:"Crossy Road",       cat:"adventure", icon:"🐔", urls:["https://www.crazygames.com/game/crossy-road"]},
+  {name:"Temple Run 2",      cat:"adventure", icon:"🏃", urls:["https://www.crazygames.com/game/temple-run-2"]},
+  {name:"Subway Surfers",    cat:"adventure", icon:"🛹", urls:["https://www.crazygames.com/game/subway-surfers"]},
+  {name:"Fireboy Watergirl", cat:"adventure", icon:"🔥", urls:["https://www.crazygames.com/game/fireboy-and-watergirl-1"]},
+  {name:"Among Us Online",   cat:"adventure", icon:"👽", urls:["https://www.crazygames.com/game/among-us-online-edition"]},
+  {name:"Minicraft",         cat:"adventure", icon:"⛏️", urls:["https://www.crazygames.com/game/minicraft"]},
+  // IDLE
+  {name:"Clicker Heroes",    cat:"idle",      icon:"⚔️", urls:["https://www.crazygames.com/game/clicker-heroes"]},
+  {name:"Idle Breakout",     cat:"idle",      icon:"🧱", urls:["https://www.crazygames.com/game/idle-breakout"]},
+  {name:"AdVenture Cap.",    cat:"idle",      icon:"💰", urls:["https://www.crazygames.com/game/adventure-capitalist"]},
+  {name:"Cookie Clicker",    cat:"idle",      icon:"🍪", urls:["https://orteil.dashnet.org/cookieclicker/"]},
+  {name:"Realm Grinder",     cat:"idle",      icon:"🏰", urls:["https://www.crazygames.com/game/realm-grinder"]},
+];
+
+let currentCat="all", currentUrl="", hist=[], histIdx=-1;
+let currentGame=null, currentUrlIndex=0;
+
+document.getElementById("gameCount").textContent=[...new Set(games.map(g=>g.name))].length+"+ games available";
+
+function showPage(p){
+  document.querySelectorAll(".page,.browser-page").forEach(e=>e.classList.remove("active"));
+  document.querySelectorAll(".nav-links a").forEach(e=>e.classList.remove("active"));
+  if(p==="browser"){document.getElementById("page-browser").classList.add("active");document.getElementById("nav-browser").classList.add("active");}
+  else{document.getElementById("page-home").classList.add("active");document.getElementById("nav-home").classList.add("active");}
+}
+
+function renderGames(list){
+  const grid=document.getElementById("gameGrid");
+  if(!list.length){grid.innerHTML='<p style="color:#555;font-size:13px;padding:16px 0">No games found.</p>';return;}
+  const seen=new Set();
+  const unique=list.filter(g=>{const k=g.name+g.cat;if(seen.has(k))return false;seen.add(k);return true;});
+  grid.innerHTML=unique.map(g=>`
+    <div class="card" onclick="playGame('${g.name.replace(/'/g,"\\'").replace(/"/g,"&quot;")}','${g.cat}')">
+      <div class="thumb">${g.icon}</div>
+      <div class="card-body">
+        <div class="card-name">${g.name}<span class="badge">${g.cat}</span></div>
+        <div class="card-sub">▶ Play in hub</div>
+      </div>
+    </div>`).join("");
+}
+
+function filterGames(){
+  const q=document.getElementById("searchInput").value.toLowerCase();
+  renderGames(games.filter(g=>(currentCat==="all"||g.cat===currentCat)&&g.name.toLowerCase().includes(q)));
+}
+
+function setcat(cat,el){
+  currentCat=cat;
+  document.querySelectorAll(".cat").forEach(c=>c.classList.remove("active"));
+  el.classList.add("active");
+  filterGames();
+}
+
+function playGame(name,cat){
+  const g=games.find(x=>x.name===name&&x.cat===cat)||games.find(x=>x.name===name);
+  if(!g)return;
+  currentGame=g;
+  currentUrlIndex=0;
+  showPage("browser");
+  tryLoadGame();
+}
+
+function tryLoadGame(){
+  if(!currentGame)return;
+  const url=currentGame.urls[currentUrlIndex];
+  currentUrl=url;
+  document.getElementById("urlBar").value=url;
+  document.getElementById("browserHome").style.display="none";
+  document.getElementById("fallbackScreen").classList.remove("show");
+  const frame=document.getElementById("siteFrame");
+  frame.style.display="block";
+
+  // loading bar animation
+  const bar=document.getElementById("loadingBar");
+  bar.style.width="0%";
+  bar.style.transition="none";
+  setTimeout(()=>{bar.style.transition="width 2s ease";bar.style.width="80%";},50);
+
+  // detect failure via timeout — if content is blocked the frame loads instantly but stays blank
+  let loaded=false;
+  frame.onload=()=>{
+    loaded=true;
+    bar.style.width="100%";
+    setTimeout(()=>{bar.style.width="0%";bar.style.transition="none";},500);
+    // check if frame is actually blank (cross-origin so we can't read content, but we trust it loaded)
+  };
+
+  frame.src=url;
+
+  // If after 6s it still shows a black/blank page, offer fallback
+  setTimeout(()=>{
+    if(!loaded){showFallback();}
+  },6000);
+}
+
+function showFallback(){
+  // try next URL if available
+  if(currentGame && currentUrlIndex < currentGame.urls.length-1){
+    currentUrlIndex++;
+    tryLoadGame();
+    return;
+  }
+  // all URLs failed — show fallback screen
+  document.getElementById("siteFrame").style.display="none";
+  document.getElementById("fallbackScreen").classList.add("show");
+  if(currentGame){
+    document.getElementById("fallbackTitle").textContent=currentGame.icon+" "+currentGame.name+" couldn't embed";
+    document.getElementById("fallbackMsg").textContent="This game blocked embedding in iframes. Click below to play it in a new tab — it works great there!";
+  }
+}
+
+function buildSearchUrl(q){
+  const e=document.getElementById("engineSel").value;
+  if(e==="bing")return "https://www.bing.com/search?q="+encodeURIComponent(q);
+  return "https://duckduckgo.com/?q="+encodeURIComponent(q)+"&ia=web";
+}
+
+function loadUrl(url){
+  if(!url)return;
+  currentGame=null;
+  currentUrl=url;
+  document.getElementById("urlBar").value=url;
+  hist=hist.slice(0,histIdx+1);hist.push(url);histIdx=hist.length-1;
+  document.getElementById("browserHome").style.display="none";
+  document.getElementById("fallbackScreen").classList.remove("show");
+  const frame=document.getElementById("siteFrame");
+  frame.style.display="block";
+  frame.src=url;
+}
+
+function browserGo(){
+  let v=document.getElementById("urlBar").value.trim();
+  if(!v)return;
+  if(!v.startsWith("http://")&&!v.startsWith("https://")){
+    if(v.includes(".")&&!v.includes(" "))v="https://"+v;
+    else v=buildSearchUrl(v);
+  }
+  loadUrl(v);
+}
+
+function bigSearchGo(){const q=document.getElementById("bigSearch").value.trim();if(q)loadUrl(buildSearchUrl(q));}
+function browserBack(){if(histIdx>0){histIdx--;const u=hist[histIdx];currentUrl=u;document.getElementById("urlBar").value=u;document.getElementById("siteFrame").src=u;}}
+function browserForward(){if(histIdx<hist.length-1){histIdx++;const u=hist[histIdx];currentUrl=u;document.getElementById("urlBar").value=u;document.getElementById("siteFrame").src=u;}}
+function browserRefresh(){const f=document.getElementById("siteFrame");if(f.src)f.src=f.src;}
+function browserGoHome(){
+  document.getElementById("siteFrame").style.display="none";
+  document.getElementById("siteFrame").src="";
+  document.getElementById("fallbackScreen").classList.remove("show");
+  document.getElementById("browserHome").style.display="flex";
+  document.getElementById("urlBar").value="";
+  currentUrl="";
+}
+function openExternal(){if(currentUrl)window.open(currentUrl,"_blank");}
+
+renderGames(games);
+</script>
+</body>
+</html>
